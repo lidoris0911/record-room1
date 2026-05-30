@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Birthday Party Interactive V5</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  overflow:hidden;
+  font-family:"Segoe UI","Microsoft YaHei",sans-serif;
+  background:#fff4ea;
+  user-select:none;
+}
+#scene{
+  position:relative;
+  width:100vw;
+  height:100vh;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 18% 22%,rgba(255,255,255,.7),transparent 18%),
+    linear-gradient(#fff0ed 0%,#ffe8d2 58%,#ffe0c6 100%);
+  transition:filter .8s ease;
+}
+#scene.dark{filter:brightness(.38)}
+.wall-confetti span{position:absolute;font-size:18px;opacity:.75}
+#banner{
+  position:absolute;top:118px;left:50%;transform:translateX(-50%) rotate(3deg);
+  font-size:58px;line-height:.95;text-align:center;color:#ff8d77;font-weight:900;
+  letter-spacing:5px;text-shadow:0 4px 0 #fff,0 8px 18px rgba(255,120,120,.18);z-index:3;
+}
+#bunting{position:absolute;top:28px;left:0;width:100%;height:110px;z-index:2}
+#bunting::before{
+  content:"";position:absolute;top:24px;left:7%;width:86%;height:3px;
+  background:rgba(184,121,92,.55);
+  transform:none;
+  box-shadow:0 0 8px rgba(255,213,141,.8);
+}
+.flag{
+  position:absolute;top:25px;width:0;height:0;border-left:24px solid transparent;
+  border-right:24px solid transparent;border-top:58px solid #ff9ab1;
+  filter:drop-shadow(0 3px 2px rgba(0,0,0,.08));
+}
+.ribbon{position:absolute;font-size:48px;opacity:.75;z-index:2}
+.balloon{
+  position:absolute;
+  width:72px;
+  height:92px;
+  border-radius:50% 50% 46% 46%;
+  z-index:2;
+  animation:float 3s ease-in-out infinite alternate;
+  box-shadow:inset -12px -16px 20px rgba(0,0,0,.08), inset 8px 8px 12px rgba(255,255,255,.5), 0 10px 16px rgba(0,0,0,.10);
+  cursor:default;
+}
+.balloon::after{
+  content:"";
+  position:absolute;
+  left:33px;
+  bottom:-18px;
+  width:2px;
+  height:34px;
+  background:rgba(130,90,80,.35);
+}
+.balloon::before{
+  content:"";
+  position:absolute;
+  left:17px;
+  top:16px;
+  width:18px;
+  height:24px;
+  border-radius:50%;
+  background:rgba(255,255,255,.5);
+  transform:rotate(25deg);
+}
+.balloon.popped{
+  animation:pop .22s ease-out forwards;
+}
+@keyframes pop{
+  0%{transform:scale(1);opacity:1}
+  60%{transform:scale(1.28);opacity:.7}
+  100%{transform:scale(.05);opacity:0}
+}
+.popSpark{
+  position:absolute;
+  pointer-events:none;
+  font-size:28px;
+  z-index:80;
+  animation:spark .45s ease-out forwards;
+}
+@keyframes spark{
+  from{transform:scale(.5);opacity:1}
+  to{transform:scale(1.7);opacity:0}
+}
+@keyframes float{from{transform:translateY(0)}to{transform:translateY(-12px)}}
+
+#lamp{
+  position:absolute;left:38px;top:22px;font-size:72px;cursor:pointer;z-index:20;
+  filter:drop-shadow(0 6px 8px rgba(0,0,0,.15));
+}
+#lampMenu{
+  display:none;position:absolute;left:42px;top:108px;background:rgba(255,255,255,.92);
+  padding:12px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.18);z-index:30;
+}
+.btn{padding:10px 18px;margin:4px;border-radius:12px;cursor:pointer;display:inline-block;background:#ffe5ec}
+.btn:hover{background:#ffc8d6}
+
+.fairy-lights{
+  position:absolute;
+  top:18px;
+  left:8%;
+  width:84%;
+  height:42px;
+  z-index:2;
+  border-top:2px dashed rgba(170,120,85,.45);
+}
+.light-dot{
+  position:absolute;
+  top:-5px;
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  background:#fff3a8;
+  box-shadow:0 0 14px #ffd76e,0 0 25px rgba(255,215,110,.7);
+}
+.poster{
+  position:absolute;
+  width:155px;
+  height:155px;
+  background:
+    radial-gradient(circle at 18px 18px,rgba(255,157,177,.25) 0 9px,transparent 10px),
+    radial-gradient(circle at 104px 28px,rgba(255,211,110,.3) 0 8px,transparent 9px),
+    linear-gradient(145deg,rgba(255,255,255,.86),rgba(255,239,231,.72));
+  border:3px solid rgba(255,177,190,.75);
+  border-radius:18px;
+  z-index:1;
+  color:#d97878;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  font-weight:800;
+  line-height:1.28;
+  letter-spacing:.5px;
+  box-shadow:0 10px 22px rgba(199,117,103,.14), inset 0 0 0 5px rgba(255,255,255,.35);
+}
+.poster::before{
+  content:"";
+  position:absolute;
+  top:-13px;
+  left:50%;
+  width:18px;
+  height:18px;
+  transform:translateX(-50%);
+  background:#ff9db0;
+  border-radius:50%;
+  box-shadow:0 2px 0 rgba(0,0,0,.08);
+}
+.poster::after{
+  content:"♡";
+  position:absolute;
+  bottom:12px;
+  right:14px;
+  color:#ff9db0;
+  font-size:20px;
+}
+.streamerLine{
+  position:absolute;
+  font-size:42px;
+  opacity:.85;
+  z-index:2;
+}
+.starDeco{
+  position:absolute;
+  color:#ff9d4d;
+  font-size:24px;
+  z-index:1;
+  opacity:.8;
+}
+
+#table{
+  position:absolute;left:0;bottom:0;width:100%;height:245px;
+  background:
+    linear-gradient(90deg,rgba(255,160,175,.22) 0 10%,rgba(255,255,255,.45) 10% 20%) 0 0/120px 120px,
+    linear-gradient(rgba(255,160,175,.22) 0 10%,rgba(255,255,255,.45) 10% 20%) 0 0/120px 120px,
+    #ffe4dc;
+  border-top:4px solid rgba(255,255,255,.65);z-index:6;
+}
+
+/* V2-style cake */
+#cake{
+  position:absolute;left:48%;bottom:170px;transform:translateX(-50%);
+  width:305px;height:145px;background:#fff7e8;border-radius:26px 26px 18px 18px;overflow:hidden;
+  border:5px solid #f1c8a0;box-shadow:0 14px 28px rgba(0,0,0,.16);z-index:10;
+}
+#cake::before{
+  content:"";position:absolute;top:24px;left:0;width:100%;height:20px;background:#ffc7d5;
+  box-shadow:28px 16px 0 -6px #ffc7d5,88px 20px 0 -7px #ffc7d5,
+             150px 17px 0 -6px #ffc7d5,225px 19px 0 -7px #ffc7d5;
+}
+#cake::after{
+  content:"";position:absolute;bottom:20px;left:0;width:100%;height:13px;background:#ffd8a8;
+}
+.cream{position:absolute;width:32px;height:22px;border-radius:50% 50% 45% 45%;background:#fff;box-shadow:0 3px 4px rgba(0,0,0,.08);z-index:13}
+.fruit{position:absolute;font-size:28px;z-index:14}
+.sprinkle{position:absolute;width:7px;height:7px;border-radius:50%;z-index:12}
+
+#numCandle{
+  position:absolute;left:48%;bottom:305px;transform:translateX(-50%);
+  font-size:96px;font-weight:900;color:#ffe680;-webkit-text-stroke:5px #ff91ad;
+  text-shadow:0 5px 0 #ff7398,0 0 10px #fff;letter-spacing:-8px;cursor:pointer;z-index:15;
+}
+#flame{
+  display:none;position:absolute;left:48%;bottom:405px;transform:translateX(-50%);
+  font-size:34px;filter:drop-shadow(0 0 18px orange);animation:flicker .25s infinite alternate;z-index:16;
+}
+@keyframes flicker{from{transform:translateX(-50%) scale(1) rotate(-2deg)}to{transform:translateX(-50%) scale(1.12) rotate(2deg)}}
+
+/* draggable Zippo lighter */
+#lighter{
+  position:absolute;left:120px;bottom:72px;width:108px;height:130px;cursor:grab;z-index:45;touch-action:none;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+}
+#lighter.dragging{cursor:grabbing;filter:drop-shadow(0 12px 16px rgba(0,0,0,.25))}
+#lighter .case{
+  position:absolute;left:22px;bottom:0;width:68px;height:92px;border-radius:10px;
+  background:linear-gradient(135deg,#f0f0f0,#9a9a9a);border:2px solid #777;box-shadow:0 8px 16px rgba(0,0,0,.25);
+}
+#lighter .lid{
+  position:absolute;left:22px;bottom:88px;width:68px;height:34px;border-radius:10px 10px 5px 5px;
+  background:linear-gradient(135deg,#eeeeee,#8f8f8f);border:2px solid #777;transform-origin:0% 100%;transition:transform .28s ease;
+}
+#lighter .wheel{position:absolute;left:74px;bottom:78px;width:20px;height:24px;border-radius:7px;background:#555}
+#lighter .holes{
+  position:absolute;left:34px;bottom:82px;width:30px;height:25px;
+  background:radial-gradient(circle,#555 2px,transparent 3px) 0 0/10px 10px;
+}
+#lighter.open .lid{transform:rotate(-120deg)}
+#lighter .lighter-flame{display:none;position:absolute;left:50px;bottom:112px;font-size:30px;filter:drop-shadow(0 0 10px orange)}
+#lighter.open .lighter-flame{display:block}
+
+/* arrow prompt */
+#dragHint{
+  position:absolute;left:235px;bottom:210px;color:#a6786e;z-index:40;font-size:15px;
+  background:rgba(255,255,255,.65);border-radius:16px;padding:7px 12px;
+}
+
+/* turntable and vinyl */
+#turntable{
+  position:absolute;right:145px;bottom:78px;width:230px;height:132px;
+  background:linear-gradient(#e7b2aa,#b87872);border-radius:16px;box-shadow:0 12px 24px rgba(0,0,0,.25);
+  border:3px solid rgba(100,55,50,.35);z-index:23;
+}
+#turntable::before{content:"";position:absolute;left:15px;top:92px;width:198px;height:22px;border-radius:8px;background:#8b514d}
+#platter{
+  position:absolute;left:24px;top:18px;width:86px;height:86px;
+  background:radial-gradient(circle,#e58ba2 0 12px,#111 13px 100%);
+  border-radius:50%;border:5px solid #555;
+}
+#arm{
+  position:absolute;right:30px;top:24px;width:90px;height:7px;background:linear-gradient(90deg,#eee,#999);
+  border-radius:5px;transform-origin:right center;transform:rotate(-38deg);cursor:pointer;transition:transform .45s ease;z-index:27;
+}
+#needle{position:absolute;left:-8px;top:2px;width:12px;height:12px;background:#333;transform:rotate(45deg)}
+#vinyl{
+  position:absolute;right:42px;bottom:105px;width:150px;height:150px;border-radius:50%;
+  background:radial-gradient(circle,#ff9ab1 0 21px,#111 22px 100%);
+  border:5px solid #444;box-shadow:0 9px 22px rgba(0,0,0,.28);z-index:21;
+}
+#vinyl::before{
+  content:"";position:absolute;inset:18px;border-radius:50%;border:1px solid rgba(255,255,255,.15);
+  box-shadow:0 0 0 12px rgba(255,255,255,.04),0 0 0 25px rgba(255,255,255,.035);
+}
+#vinyl::after{
+  content:"HAPPY\A BIRTHDAY";white-space:pre;position:absolute;left:45px;top:53px;color:#7c3140;
+  font-size:10px;text-align:center;font-weight:700;
+}
+.spin{animation:spin 3s linear infinite}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+#gift{
+  display:none;position:absolute;left:48%;bottom:90px;transform:translateX(-50%);
+  width:94px;height:94px;border-radius:12px;background:#ff9db0;box-shadow:0 10px 20px rgba(0,0,0,.18);cursor:pointer;z-index:25;
+}
+#gift::before{content:"";position:absolute;left:40px;width:13px;height:100%;background:#fff4ba}
+#gift::after{content:"";position:absolute;top:38px;width:100%;height:13px;background:#fff4ba}
+#note{
+  display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  background:white;padding:28px;border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.28);z-index:60;text-align:center;
+}
+#message{
+  position:absolute;left:50%;bottom:20px;transform:translateX(-50%);
+  color:#8a665f;font-size:18px;background:rgba(255,255,255,.62);padding:8px 18px;border-radius:20px;z-index:50;
+}
+
+/* Mobile responsive layout */
+@media (max-width: 768px){
+  body{
+    overflow:hidden;
+  }
+  #scene{
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 20% 18%,rgba(255,255,255,.75),transparent 20%),
+      linear-gradient(#fff0ed 0%,#ffe8d2 58%,#ffe0c6 100%);
+  }
+
+  #banner{
+    top:108px;
+    font-size:34px;
+    letter-spacing:2px;
+    line-height:1;
+    z-index:3;
+  }
+
+  #bunting{
+    top:10px;
+    height:90px;
+  }
+  #bunting::before{
+    top:18px;
+    left:3%;
+    width:94%;
+  }
+  .flag{
+    top:19px;
+    border-left-width:13px;
+    border-right-width:13px;
+    border-top-width:34px;
+  }
+
+  .fairy-lights{
+    top:8px;
+    left:4%;
+    width:92%;
+  }
+  .light-dot{
+    width:9px;
+    height:9px;
+  }
+
+  .ribbon{
+    font-size:30px;
+  }
+  .streamerLine{
+    font-size:25px;
+  }
+  .wall-confetti span,
+  .starDeco{
+    font-size:16px;
+  }
+
+  .balloon{
+    width:42px;
+    height:58px;
+    z-index:2;
+  }
+  .balloon::after{
+    left:20px;
+    height:24px;
+    bottom:-14px;
+  }
+  .balloon::before{
+    left:10px;
+    top:10px;
+    width:11px;
+    height:16px;
+  }
+
+  .poster{
+    width:92px;
+    height:118px;
+    font-size:14px;
+    border-radius:15px;
+    line-height:1.2;
+  }
+  .poster span{
+    font-size:14px!important;
+  }
+
+  .poster[style*="left:18%"]{
+    left:5%!important;
+    top:230px!important;
+    transform:rotate(-5deg)!important;
+  }
+  .poster[style*="right:20%"]{
+    right:5%!important;
+    top:230px!important;
+    transform:rotate(5deg)!important;
+  }
+
+  #lamp{
+    left:18px;
+    top:18px;
+    font-size:48px;
+  }
+  #lampMenu{
+    left:14px;
+    top:74px;
+    padding:8px;
+    border-radius:14px;
+  }
+  .btn{
+    padding:8px 12px;
+    font-size:14px;
+  }
+
+  #table{
+    height:230px;
+  }
+
+  #cake{
+    left:50%;
+    bottom:210px;
+    width:245px;
+    height:118px;
+    border-radius:22px 22px 16px 16px;
+  }
+  #cake::before{
+    top:20px;
+    height:16px;
+    box-shadow:
+      22px 14px 0 -6px #ffc7d5,
+      70px 17px 0 -7px #ffc7d5,
+      124px 15px 0 -6px #ffc7d5,
+      180px 17px 0 -7px #ffc7d5;
+  }
+  #cake::after{
+    bottom:16px;
+    height:10px;
+  }
+
+  #numCandle{
+    left:50%;
+    bottom:314px;
+    font-size:72px;
+    -webkit-text-stroke:4px #ff91ad;
+    letter-spacing:-6px;
+  }
+  #flame{
+    left:50%;
+    bottom:388px;
+    font-size:28px;
+  }
+
+  .cream{
+    width:24px;
+    height:17px;
+  }
+  /* mobile cake cream positions: left group + right group */
+  .cream:nth-of-type(1){left:29%!important;bottom:328px!important}
+  .cream:nth-of-type(2){left:34%!important;bottom:328px!important}
+  .cream:nth-of-type(3){left:39%!important;bottom:328px!important}
+  .cream:nth-of-type(4){left:57%!important;bottom:328px!important}
+  .cream:nth-of-type(5){left:62%!important;bottom:328px!important}
+  .cream:nth-of-type(6){left:67%!important;bottom:328px!important}
+
+  .sprinkle{
+    display:none;
+  }
+
+  #lighter{
+    left:34px!important;
+    top:auto!important;
+    bottom:58px!important;
+    width:88px;
+    height:110px;
+    transform:scale(.82);
+    transform-origin:bottom left;
+  }
+
+  #dragHint{
+    display:none;
+  }
+
+  #turntable{
+    right:24px;
+    bottom:62px;
+    width:156px;
+    height:98px;
+    border-radius:13px;
+  }
+  #turntable::before{
+    left:12px;
+    top:69px;
+    width:128px;
+    height:17px;
+  }
+  #platter{
+    left:15px;
+    top:13px;
+    width:62px;
+    height:62px;
+    border-width:4px;
+  }
+  #arm{
+    right:17px;
+    top:18px;
+    width:62px;
+    height:6px;
+  }
+  #vinyl{
+    right:12px;
+    bottom:150px;
+    width:96px;
+    height:96px;
+    border-width:4px;
+  }
+  #vinyl::after{
+    left:25px;
+    top:33px;
+    font-size:8px;
+  }
+
+  #gift{
+    left:50%;
+    bottom:96px;
+    width:72px;
+    height:72px;
+  }
+  #gift::before{
+    left:31px;
+    width:10px;
+  }
+  #gift::after{
+    top:30px;
+    height:10px;
+  }
+
+  #note{
+    width:82vw;
+    max-width:330px;
+    padding:24px 18px;
+  }
+
+  #message{
+    bottom:10px;
+    width:86vw;
+    font-size:14px;
+    text-align:center;
+    padding:7px 12px;
+  }
+}
+
+@media (max-width: 420px){
+  #banner{
+    top:102px;
+    font-size:31px;
+  }
+  #cake{
+    bottom:205px;
+    width:235px;
+  }
+  #numCandle{
+    bottom:307px;
+  }
+  #flame{
+    bottom:380px;
+  }
+  .poster{
+    width:88px;
+    height:114px;
+  }
+}
+
+</style>
+</head>
+<body>
+<div id="scene">
+  <div id="bunting">
+    <div class="flag" style="left:10%;border-top-color:#ff91aa"></div>
+    <div class="flag" style="left:17%;border-top-color:#ffd36e"></div>
+    <div class="flag" style="left:24%;border-top-color:#91d8ff"></div>
+    <div class="flag" style="left:31%;border-top-color:#b7ef9c"></div>
+    <div class="flag" style="left:38%;border-top-color:#ffb07a"></div>
+    <div class="flag" style="left:45%;border-top-color:#d6a4ff"></div>
+    <div class="flag" style="left:52%;border-top-color:#ff91aa"></div>
+    <div class="flag" style="left:59%;border-top-color:#ffd36e"></div>
+    <div class="flag" style="left:66%;border-top-color:#91d8ff"></div>
+    <div class="flag" style="left:73%;border-top-color:#b7ef9c"></div>
+    <div class="flag" style="left:80%;border-top-color:#ffb07a"></div>
+  </div>
+
+  <div class="wall-confetti">
+    <span style="left:11%;top:31%">✦</span><span style="left:28%;top:23%">■</span>
+    <span style="left:68%;top:23%">★</span><span style="left:77%;top:34%">✦</span>
+    <span style="left:59%;top:42%">■</span><span style="left:37%;top:40%">★</span>
+  </div>
+
+  <div class="fairy-lights">
+    <div class="light-dot" style="left:4%"></div>
+    <div class="light-dot" style="left:16%"></div>
+    <div class="light-dot" style="left:28%"></div>
+    <div class="light-dot" style="left:40%"></div>
+    <div class="light-dot" style="left:52%"></div>
+    <div class="light-dot" style="left:64%"></div>
+    <div class="light-dot" style="left:76%"></div>
+    <div class="light-dot" style="left:88%"></div>
+  </div>
+  <div class="ribbon" style="left:14%;top:55px">🎀</div>
+  <div class="ribbon" style="right:18%;top:65px">🎀</div>
+  <div class="streamerLine" style="left:26%;top:72px">〰️</div>
+  <div class="streamerLine" style="right:29%;top:78px">〰️</div>
+  <div class="poster" style="left:18%;top:270px;transform:rotate(-4deg)">MAKE<br>A WISH<br><span style="font-size:18px">✦ 许个<br>愿吧 ✦</span></div>
+  <div class="poster" style="right:20%;top:262px;transform:rotate(5deg)">SWEET<br>DAY<br><span style="font-size:18px">♡ 生日<br>快乐 ♡</span></div>
+  <div class="starDeco" style="left:33%;top:220px">★</div>
+  <div class="starDeco" style="left:64%;top:200px">★</div>
+  <div class="starDeco" style="right:12%;top:320px">❤</div>
+  <div class="starDeco" style="left:21%;top:410px">❤</div>
+
+  <div class="balloon" style="left:65px;top:120px;background:#ff8fa3"></div>
+  <div class="balloon" style="left:145px;top:195px;background:#ffd166"></div>
+  <div class="balloon" style="left:225px;top:150px;background:#8ecae6"></div>
+  <div class="balloon" style="right:70px;top:130px;background:#c77dff"></div>
+  <div class="balloon" style="right:152px;top:205px;background:#90be6d"></div>
+  <div class="balloon" style="right:235px;top:155px;background:#ffafcc"></div>
+
+  <div id="banner">HAPPY<br>BIRTHDAY</div>
+
+  <div id="lamp">💡</div>
+  <div id="lampMenu">
+    <div class="btn" onclick="turnOff()">关灯</div>
+    <div class="btn" onclick="lampMenu.style.display='none'">不管</div>
+  </div>
+
+  <div id="cake"></div>
+  <div class="cream" style="left:39.5%;bottom:306px"></div>
+  <div class="cream" style="left:41.2%;bottom:306px"></div>
+  <div class="cream" style="left:42.9%;bottom:306px"></div>
+
+  <div class="cream" style="left:51.4%;bottom:306px"></div>
+  <div class="cream" style="left:53.1%;bottom:306px"></div>
+  <div class="cream" style="left:54.8%;bottom:306px"></div>
+  <div class="sprinkle" style="left:42%;bottom:240px;background:#ff8aa1"></div>
+  <div class="sprinkle" style="left:48%;bottom:220px;background:#7fd2ff"></div>
+  <div class="sprinkle" style="left:53%;bottom:250px;background:#ffd36e"></div>
+
+  <div id="numCandle">25</div>
+  <div id="flame">🔥</div>
+
+  <div id="lighter" aria-label="打火机">
+    <div class="lid"></div><div class="case"></div><div class="holes"></div><div class="wheel"></div><div class="lighter-flame">🔥</div>
+  </div>
+  <div id="dragHint">打开后拖到蜡烛上点燃</div>
+
+  <div id="turntable"><div id="platter"></div><div id="arm"><div id="needle"></div></div></div>
+  <div id="vinyl"></div>
+
+  <div id="gift"></div>
+  <div id="note"><h2>🎁 生日快乐</h2><p>LYY<br><br>祝你生日快乐！</p><button onclick="note.style.display='none'">关闭</button></div>
+
+  <div id="table"></div>
+  <div id="message">点击打火机打开盖子，然后拖到蜡烛上</div>
+</div>
+
+<script>
+let lighterOpen=false, candleLit=false, roomDark=false, dragging=false, moved=false;
+let audioCtx, dragOffsetX=0, dragOffsetY=0;
+
+function resetScene(){
+  lighterOpen=false; candleLit=false; roomDark=false; dragging=false; moved=false;
+  scene.classList.remove("dark");
+  lighter.classList.remove("open","dragging");
+  lighter.style.left="120px";
+  lighter.style.bottom="72px";
+  lighter.style.top="auto";
+  if(window.innerWidth <= 768){
+    lighter.style.transform="scale(.82)";
+    lighter.style.transformOrigin="bottom left";
+  }else{
+    lighter.style.transform="";
+    lighter.style.transformOrigin="";
+  }
+  flame.style.display="none";
+  gift.style.display="none";
+  note.style.display="none";
+  lampMenu.style.display="none";
+  arm.style.transform="rotate(-38deg)";
+  platter.classList.remove("spin");
+  vinyl.classList.remove("spin");
+  document.querySelectorAll(".balloon").forEach(b=>{
+    b.classList.remove("unlocked","popped");
+    b.onclick=null;
+  });
+  message.innerText = window.innerWidth <= 768 ? "点击打火机打开盖子，再点击蜡烛" : "点击打火机打开盖子，然后拖到蜡烛上";
+}
+window.addEventListener("pageshow", resetScene);
+
+const lighter = document.getElementById("lighter");
+const candle = document.getElementById("numCandle");
+const flame = document.getElementById("flame");
+const scene = document.getElementById("scene");
+const message = document.getElementById("message");
+const platter = document.getElementById("platter");
+const vinyl = document.getElementById("vinyl");
+
+function getAudio(){
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+function tone(freq=800,duration=.08,type="triangle",gain=.06,delay=0){
+  const ctx=getAudio();
+  const osc=ctx.createOscillator();
+  const g=ctx.createGain();
+  osc.type=type; osc.frequency.value=freq;
+  osc.connect(g); g.connect(ctx.destination);
+  const start=ctx.currentTime+delay;
+  g.gain.setValueAtTime(gain,start);
+  g.gain.exponentialRampToValueAtTime(.001,start+duration);
+  osc.start(start); osc.stop(start+duration);
+}
+function clickZippo(){
+  tone(1300,.035,"square",.055);
+  setTimeout(()=>tone(850,.055,"square",.045),35);
+}
+function fireSound(){
+  const ctx=getAudio();
+  const buffer=ctx.createBuffer(1,ctx.sampleRate*.18,ctx.sampleRate);
+  const data=buffer.getChannelData(0);
+  for(let i=0;i<data.length;i++) data[i]=(Math.random()*2-1)*(1-i/data.length)*.05;
+  const src=ctx.createBufferSource(); const g=ctx.createGain();
+  src.buffer=buffer; src.connect(g); g.connect(ctx.destination); src.start();
+}
+function switchSound(){
+  tone(420,.05,"square",.05); setTimeout(()=>tone(180,.06,"square",.04),45);
+}
+function lightOnSound(){
+  tone(260,.05,"square",.045); setTimeout(()=>tone(520,.06,"triangle",.04),60);
+}
+function popSound(){
+  const ctx=getAudio();
+  tone(130,.035,"square",.085);
+  setTimeout(()=>tone(70,.045,"sawtooth",.055),25);
+  const buffer=ctx.createBuffer(1,ctx.sampleRate*.08,ctx.sampleRate);
+  const data=buffer.getChannelData(0);
+  for(let i=0;i<data.length;i++) data[i]=(Math.random()*2-1)*(1-i/data.length)*.12;
+  const src=ctx.createBufferSource();
+  const g=ctx.createGain();
+  src.buffer=buffer; src.connect(g); g.connect(ctx.destination);
+  src.start();
+}
+function unlockBalloons(){
+  document.querySelectorAll(".balloon").forEach(b=>{
+    b.classList.add("unlocked");
+    b.onclick=(e)=>{
+      if(!b.classList.contains("popped")){
+        popSound();
+        const s=document.createElement("div");
+        s.className="popSpark";
+        s.textContent="✦";
+        s.style.left=(e.clientX-12)+"px";
+        s.style.top=(e.clientY-18)+"px";
+        document.body.appendChild(s);
+        setTimeout(()=>s.remove(),500);
+        b.classList.add("popped");
+      }
+    };
+  });
+}
+
+function vinylCrackle(seconds){
+  const ctx=getAudio();
+  const buffer=ctx.createBuffer(1,ctx.sampleRate*seconds,ctx.sampleRate);
+  const data=buffer.getChannelData(0);
+  for(let i=0;i<data.length;i++) data[i]=(Math.random()*2-1)*.012;
+  const src=ctx.createBufferSource(); const g=ctx.createGain();
+  src.buffer=buffer; src.connect(g); g.connect(ctx.destination);
+  g.gain.value=.22; src.start();
+}
+function playBirthdaySong(){
+  vinylCrackle(10.5);
+  // 简短四句旋律：Happy Birthday / 祝你生日快乐 melody placeholder
+  const q=.28; // beat length
+  const notes=[
+    [392,q],[392,q],[440,q*2],[392,q*2],[523,q*2],[494,q*4],
+    [392,q],[392,q],[440,q*2],[392,q*2],[587,q*2],[523,q*4],
+    [392,q],[392,q],[784,q*2],[659,q*2],[523,q*2],[494,q*2],[440,q*4],
+    [698,q],[698,q],[659,q*2],[523,q*2],[587,q*2],[523,q*4]
+  ];
+  let t=0.15;
+  notes.forEach(([freq,dur])=>{
+    tone(freq,dur*.92,"sine",.055,t);
+    t += dur;
+  });
+  return t+0.4;
+}
+
+function isOverlap(a,b){
+  const r1=a.getBoundingClientRect(), r2=b.getBoundingClientRect();
+  return !(r1.right<r2.left || r1.left>r2.right || r1.bottom<r2.top || r1.top>r2.bottom);
+}
+function lightCandle(){
+  if(candleLit) return;
+  candleLit=true;
+  flame.style.display="block";
+  fireSound();
+  document.getElementById("dragHint").style.display="none";
+  message.innerText="蜡烛点好了，点击左上角灯";
+}
+
+function getPoint(e){
+  if(e.touches && e.touches.length) return {x:e.touches[0].clientX, y:e.touches[0].clientY};
+  if(e.changedTouches && e.changedTouches.length) return {x:e.changedTouches[0].clientX, y:e.changedTouches[0].clientY};
+  return {x:e.clientX, y:e.clientY};
+}
+
+function startDrag(e){
+  getAudio();
+  if(e.cancelable) e.preventDefault();
+  const p=getPoint(e);
+  dragging=true; moved=false;
+  lighter.classList.add("dragging");
+  const rect=lighter.getBoundingClientRect();
+  dragOffsetX=p.x-rect.left;
+  dragOffsetY=p.y-rect.top;
+}
+
+function moveDrag(e){
+  if(!dragging) return;
+  if(e.cancelable) e.preventDefault();
+  const p=getPoint(e);
+  moved=true;
+  lighter.style.left=(p.x-dragOffsetX)+"px";
+  lighter.style.top=(p.y-dragOffsetY)+"px";
+  lighter.style.bottom="auto";
+  lighter.style.transform="scale(.82)";
+  lighter.style.transformOrigin="bottom left";
+  if(lighterOpen && isOverlap(lighter,candle) && !candleLit){
+    lightCandle();
+  }
+}
+
+function endDrag(e){
+  if(!dragging) return;
+  if(e.cancelable) e.preventDefault();
+  dragging=false;
+  lighter.classList.remove("dragging");
+  if(!moved){
+    lighterOpen=!lighterOpen;
+    lighter.classList.toggle("open",lighterOpen);
+    clickZippo();
+    message.innerText=lighterOpen
+      ? (window.innerWidth <= 768 ? "盖子打开了，点击蜡烛点燃" : "盖子打开了，把打火机拖到蜡烛上")
+      : "打火机已合上";
+  }else if(lighterOpen && !candleLit){
+    message.innerText="再靠近一点蜡烛";
+  }
+}
+
+lighter.addEventListener("mousedown",startDrag);
+window.addEventListener("mousemove",moveDrag);
+window.addEventListener("mouseup",endDrag);
+
+lighter.addEventListener("touchstart",startDrag,{passive:false});
+window.addEventListener("touchmove",moveDrag,{passive:false});
+window.addEventListener("touchend",endDrag,{passive:false});
+window.addEventListener("touchcancel",endDrag,{passive:false});
+
+candle.addEventListener("click",()=>{
+  if(lighterOpen && (window.innerWidth <= 768 || isOverlap(lighter,candle))){
+    lightCandle();
+  }else if(!lighterOpen){
+    message.innerText="先打开打火机";
+  }
+});
+
+lamp.onclick=()=>{
+  if(!candleLit){message.innerText="先点亮蜡烛";return;}
+  lampMenu.style.display="block";
+};
+function turnOff(){
+  lampMenu.style.display="none";
+  roomDark=true;
+  scene.classList.add("dark");
+  switchSound();
+  message.innerText="关灯了，点击唱针播放生日歌";
+}
+arm.onclick=()=>{
+  if(!roomDark){message.innerText="先关灯，再播放黑胶";return;}
+  arm.style.transform="rotate(8deg)";
+  platter.classList.add("spin");
+  vinyl.classList.add("spin");
+  message.innerText="♪ 祝你生日快乐…";
+  const seconds=playBirthdaySong();
+  setTimeout(()=>{
+    scene.classList.remove("dark");
+    lightOnSound();
+    gift.style.display="block";
+    message.innerText="灯亮了，点击礼物";
+  },seconds*1000);
+};
+gift.onclick=()=>{
+  note.style.display="block";
+  unlockBalloons();
+};
+</script>
+</body>
+</html>
